@@ -1,4 +1,4 @@
-﻿# Bitacora de trabajo - Modulo Sketch ESP32
+# Bitacora de trabajo - Modulo Sketch ESP32
 
 ## 22/10/2026 - Prueba de compilacion para ESP32
 
@@ -63,3 +63,21 @@ La compilacion finalizo correctamente con `success: true` y `returncode: 0`. El 
 **Alcance y limitaciones:** Esta prueba valida la preparacion automatica del entorno y la compilacion del proyecto de ejemplo mediante ESP-IDF 6.1. No demuestra la carga del firmware en una placa fisica ni la integracion completa con la interfaz Sketch, el modulo Compilador, Log o el IDE principal.
 
 **Pendiente:** Continuar con las pruebas de proyectos adicionales, acordar el contrato de intercambio de archivos con Compilador, coordinar la integracion con los demas equipos y realizar las pruebas de hardware correspondientes.
+
+---
+
+## 28/11/2026 - Correcciones de depuracion, diagnostico y operaciones del menu Sketch
+
+**Objetivo:** Incorporar al repositorio las correcciones de `docs/07_depuracion.md`, conectar el modulo de diagnostico y agregar las operaciones del menu Sketch que faltaban.
+
+**Cambios realizados:**
+
+- Backend: correcciones D-01 a D-07 y opcion `--json-out`.
+- Nuevas acciones: `subir`, `exportar`, `puertos` y `carpeta`, ademas de `compilar`.
+- Campo `events` con los eventos del contrato y campo `diagnostics` con los errores clasificados.
+- `esp32_debugger.py`: patrones adaptados a ESP-IDF (cabeceras y componentes, simbolos no declarados en C, objetivo distinto, particion insuficiente, puerto ocupado).
+- `examples/hello_idf/` con estructura ESP-IDF valida.
+- 43 pruebas automatizadas con `idf.py` simulado; todas pasan.
+
+**Alcance y limitaciones:** Los cambios se probaron solo con simulacion. Ninguna operacion nueva se ha ejecutado con ESP-IDF real ni con una placa. Hay que repetir P-04 y ejecutar P-08, P-09, P-13 y P-14 guardando la evidencia antes de marcarlas como completadas.
+

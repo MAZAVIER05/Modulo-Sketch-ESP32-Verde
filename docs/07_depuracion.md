@@ -16,18 +16,18 @@
 
 | ID | Componente | Problema | Estado |
 |---|---|---|---|
-| D-01 | Backend | `set-target` se ejecutaba en cada compilación | Corregido (probado con simulación) |
-| D-02 | Backend | Los `.bin` se buscaban por extensión | Corregido (probado con simulación) |
-| D-03 | Backend | El tiempo máximo no cerraba los procesos hijos | Corregido (probado con simulación) |
-| D-04 | Backend | El campo `error` contenía el log completo | Corregido (probado con simulación) |
-| D-05 | Backend | `idf.py` se ejecutaba directamente | Mejorado (pendiente de probar en Windows) |
-| D-06 | Backend | Posible error de codificación al imprimir el JSON | Mejorado (preventivo, no reproducido) |
-| D-07 | Backend | El objetivo (`--target`) no se validaba | Corregido (probado con simulación) |
+| D-01 | Backend | `set-target` se ejecutaba en cada compilación | Corregido en el repositorio (probado con simulación) |
+| D-02 | Backend | Los `.bin` se buscaban por extensión | Corregido en el repositorio (probado con simulación) |
+| D-03 | Backend | El tiempo máximo no cerraba los procesos hijos | Corregido en el repositorio (probado en Linux; falta Windows) |
+| D-04 | Backend | El campo `error` contenía el log completo | Corregido en el repositorio (probado con simulación) |
+| D-05 | Backend | `idf.py` se ejecutaba directamente | En el repositorio (pendiente de probar en Windows) |
+| D-06 | Backend | Posible error de codificación al imprimir el JSON | En el repositorio (preventivo, no reproducido) |
+| D-07 | Backend | El objetivo (`--target`) no se validaba | Corregido en el repositorio (probado con simulación) |
 | D-08 | Evidencia | La evidencia no corresponde a las pruebas declaradas | **Pendiente** |
-| D-09 | Documentación | Referencias a archivos inexistentes y textos contradictorios | **Pendiente** |
-| D-10 | Documentación | `06_bitacora.md` muestra caracteres de escape | **Pendiente** |
+| D-09 | Documentación | Referencias a archivos inexistentes y textos contradictorios | Corregido |
+| D-10 | Documentación | `06_bitacora.md` muestra caracteres de escape | Resuelto (el archivo actual ya no tiene escapes) |
 | D-11 | Repositorio | `arduino_backend.py` sigue en `src/` | **Pendiente (decisión del equipo)** |
-| D-12 | Evidencia | `evidence/` no contiene un proyecto compilable | **Pendiente** |
+| D-12 | Evidencia | `evidence/` no contiene un proyecto compilable | Corregido (`examples/hello_idf/`) |
 
 ## Detalle
 
@@ -97,10 +97,18 @@
 - **Descripción:** `evidence/main.c` y `evidence/CMakeLists.txt` están en la misma carpeta; ESP-IDF espera `main/main.c` y `main/CMakeLists.txt` (con `idf_component_register`).
 - **Acción propuesta:** subir `examples/hello_idf/` completo (D-09) y dejar en `evidence/` solo capturas y JSON.
 
+## Actualización 28/11/2026
+
+- D-01 a D-07 se incorporaron a `src/esp_idf_backend.py` y se cubren con `tests/test_esp_idf_backend.py`. D-03 se comprobó con procesos reales en Linux; en Windows usa `taskkill /T /F` y falta probarlo.
+- D-09: `README_ESP.md` y `docs/_ESP_IDF.md` ya apuntan a archivos que existen y no contradicen al README principal.
+- D-12: `main.c` y `CMakeLists.txt` se movieron a `examples/hello_idf/` con `main/CMakeLists.txt` (`idf_component_register`).
+- `esp32_debugger` se renombró a `esp32_debugger.py` para poder importarlo; sus patrones se adaptaron a ESP-IDF y su resultado aparece en el campo `diagnostics`.
+- Siguen pendientes D-08 (repetir P-04 real con `--json-out` y guardar la evidencia de P-03, P-06 y P-07) y D-11 (decisión del equipo sobre `arduino_backend.py`).
+
 ## Cómo ejecutar las pruebas del backend
 
 ```
 python -m unittest discover -s tests -v
 ```
 
-Estas pruebas usan un `idf.py` simulado. **No sustituyen** P-04 (compilación real).
+Son 43 pruebas (backend y diagnóstico) que usan un `idf.py` simulado. **No sustituyen** P-04 (compilación real).

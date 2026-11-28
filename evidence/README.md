@@ -1,4 +1,4 @@
-﻿# Evidencias de compilacion ESP-IDF
+# Evidencias de compilacion ESP-IDF
 
 Esta carpeta conserva evidencias relacionadas con la validacion del modulo Sketch mediante ESP-IDF.
 
@@ -7,8 +7,10 @@ Esta carpeta conserva evidencias relacionadas con la validacion del modulo Sketc
 - `compilacion_hello_idf_2026-11-12.json`: resultado JSON de una compilacion real y exitosa del proyecto `hello_idf` mediante ESP-IDF 6.1.
 - `diagnostico_entorno_python_2026-11-12.json`: resultado del diagnostico inicial que permitio identificar un problema en la seleccion del Python de ESP-IDF.
 - `compilacion_esp32_2026-10-22.png`: captura historica de una compilacion de ejemplo realizada mediante Arduino CLI. No corresponde a la prueba actual de ESP-IDF.
-- `main.c`: archivo de codigo de ejemplo utilizado como referencia.
-- `CMakeLists.txt`: archivo de configuracion de ejemplo para el sistema de compilacion CMake.
+
+El codigo de ejemplo (`main.c` y `CMakeLists.txt`) se movio a `examples/hello_idf/` con la estructura que espera ESP-IDF (D-12). Esta carpeta conserva solo capturas y resultados JSON.
+
+Nota: `compilacion_hello_idf_2026-11-12.json` registra `target: null`, es decir, se compilo con el objetivo ya configurado en el proyecto. Para respaldar P-03 conviene guardar tambien un resultado con `--target` y `--json-out`.
 
 ## 2. Pruebas realizadas
 
