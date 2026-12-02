@@ -81,3 +81,15 @@ La compilacion finalizo correctamente con `success: true` y `returncode: 0`. El 
 
 **Alcance y limitaciones:** Los cambios se probaron solo con simulacion. Ninguna operacion nueva se ha ejecutado con ESP-IDF real ni con una placa. Hay que repetir P-04 y ejecutar P-08, P-09, P-13 y P-14 guardando la evidencia antes de marcarlas como completadas.
 
+---
+
+## 02/12/2026 - Compilacion para ESP32-S3 y ejecucion en emulador
+
+**Objetivo:** Validar el backend actualizado con ESP-IDF real.
+
+**Resultado:** `examples/hello_idf` compilo para `esp32s3` con ESP-IDF v6.1 en Linux (`success: true`). Una segunda compilacion omitio `set-target` (D-01) y la exportacion genero `flash_files.json`. El firmware se ejecuto en el emulador QEMU ESP32-S3 e imprimio su mensaje cada segundo.
+
+**Correccion:** En Linux/macOS el backend pasaba la ruta de `export.sh` como `$0` y ESP-IDF lo rechazaba ("This script should be sourced"). Se corrigio pasandola como `$1`. En Windows no aplica.
+
+**Pendiente:** Repetir la compilacion en Windows y probar la carga en una placa real (P-09).
+

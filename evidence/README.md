@@ -43,3 +43,14 @@ Se corrigio la normalizacion de la variable de entorno y se verifico que el back
 Cada prueba debe indicar que se ejecuto, el resultado obtenido y cualquier error relevante. No se debe presentar una prueba pendiente como completada.
 
 La compilacion de un proyecto de ejemplo demuestra el funcionamiento del backend con ese proyecto, pero no confirma por si sola la integracion completa del modulo Sketch ni la carga del firmware en una placa fisica.
+
+## Compilacion y ejecucion en ESP32-S3 (02/12/2026)
+
+Prueba hecha en un entorno Linux en la nube, no en el equipo del autor:
+
+- `compilacion_hello_idf_esp32s3_nube_2026-12-02.json`: `examples/hello_idf` compilado con el backend (`--target esp32s3 --json-out`) y ESP-IDF v6.1. `success: true`, `returncode: 0`, tres binarios con su direccion.
+- `ejecucion_hello_idf_esp32s3_qemu_2026-12-02.log`: los binarios combinados en una imagen de 2 MB y ejecutados en el emulador QEMU de Espressif (`-machine esp32s3`). El programa imprime `SKETCH_IDF: Prueba de compilacion ESP-IDF para ESP32` cada segundo.
+- `captura_compilacion_esp32s3_2026-12-02.png` y `captura_ejecucion_qemu_esp32s3_2026-12-02.png`: capturas generadas a partir de esa salida.
+
+Limitaciones: el emulador no sustituye a una placa fisica (P-09 sigue pendiente). En ese entorno el gestor de componentes estaba desactivado (`IDF_COMPONENT_MANAGER=0`) porque no habia acceso a PyPI; el ejemplo no usa componentes externos.
+

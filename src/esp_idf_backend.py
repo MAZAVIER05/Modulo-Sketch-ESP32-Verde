@@ -115,7 +115,9 @@ def preparar_entorno_idf():
         comando_entorno = f'chcp 65001 >nul && call "{export}" >nul && set'
         opciones = {"shell": True}
     else:
-        comando_entorno = ["bash", "-c", 'source "$0" >/dev/null 2>&1 && env', str(export)]
+        # La ruta va como $1: si fuera $0, export.sh creeria que se
+        # ejecuto en lugar de cargarse con source y se detendria.
+        comando_entorno = ["bash", "-c", 'source "$1" >/dev/null 2>&1 && env', "bash", str(export)]
         opciones = {}
 
     try:
