@@ -54,3 +54,11 @@ Prueba hecha en un entorno Linux en la nube, no en el equipo del autor:
 
 Limitaciones: el emulador no sustituye a una placa fisica (P-09 sigue pendiente). En ese entorno el gestor de componentes estaba desactivado (`IDF_COMPONENT_MANAGER=0`) porque no habia acceso a PyPI; el ejemplo no usa componentes externos.
 
+## Prueba de integracion con la IDE (03/12/2026)
+
+- `prueba_integracion_ide_2026-12-03.json`: registro de los 21 pasos (Archivo + Editor + Sketch) contra la API de `ide-esp32` y sus respuestas.
+- `captura_integracion_ide_2026-12-03.png`: los 21 pasos y su resultado.
+- `ejecucion_bin_exportado_qemu_2026-12-03.log` y `captura_bin_exportado_qemu_2026-12-03.png`: los `.bin` descargados desde Sketch, ejecutados en el emulador ESP32-S3; muestran el texto editado desde la IDE.
+
+Se hizo por la API, no con la interfaz grafica de Flutter. Detalle en `docs/10_prueba_integracion_ide.md`.
+

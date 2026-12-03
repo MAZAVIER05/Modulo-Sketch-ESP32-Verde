@@ -14,9 +14,9 @@
 | P-08 | Detectar puertos | Se identifican los puertos disponibles mediante una implementacion definida | Pendiente (implementado) | Ejecutar `--accion puertos --json-out` con la placa conectada |
 | P-09 | Cargar firmware en hardware | La carga termina correctamente en una placa real | Pendiente (implementado) | Ejecutar `--accion subir --puerto ... --json-out`; registrar modelo de placa |
 | P-10 | Compilar un proyecto con biblioteca | Un proyecto que utiliza la biblioteca compila correctamente | Pendiente | Proyecto y registro de compilacion |
-| P-11 | Integracion con otros modulos | Los modulos intercambian datos conforme al contrato | Pendiente | Prueba conjunta |
-| P-12 | Probar otros objetivos ESP32 | Cada objetivo requerido compila correctamente | Pendiente | Resultados por objetivo |
-| P-13 | Exportar artefactos | Los archivos se guardan o exportan segun el contrato acordado | Pendiente (implementado) | Ejecutar `--accion exportar --json-out` tras una compilacion real |
+| P-11 | Integracion con otros modulos | Los modulos intercambian datos conforme al contrato | Parcial | Archivo + Sketch por la API de la IDE, 18 de 21 pasos (03/12, `docs/10`); falta con la interfaz grafica y con Log |
+| P-12 | Probar otros objetivos ESP32 | Cada objetivo requerido compila correctamente | Parcial | `esp32s3` compilado en Linux y ejecutado en emulador (02/12 y 03/12); falta en Windows |
+| P-13 | Exportar artefactos | Los archivos se guardan o exportan segun el contrato acordado | Parcial | Exportacion probada en Linux (02/12) y descarga de `.bin` por la API de la IDE (03/12); falta en Windows |
 | P-14 | Diagnosticar errores | Una compilacion con un error conocido devuelve `diagnostics` con la categoria correcta | Pendiente (implementado) | Compilar un proyecto con un error intencional y guardar el JSON |
 
 "Pendiente (implementado)" significa que el codigo existe y pasa las pruebas automatizadas, pero falta la prueba real con evidencia.

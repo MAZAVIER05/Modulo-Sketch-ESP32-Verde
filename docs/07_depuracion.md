@@ -28,6 +28,10 @@
 | D-10 | Documentación | `06_bitacora.md` muestra caracteres de escape | Resuelto (el archivo actual ya no tiene escapes) |
 | D-11 | Repositorio | `arduino_backend.py` sigue en `src/` | **Pendiente (decisión del equipo)** |
 | D-12 | Evidencia | `evidence/` no contiene un proyecto compilable | Corregido (`examples/hello_idf/`) |
+| D-13 | Backend | En Linux/macOS `export.sh` se pasaba como `$0` y ESP-IDF se negaba a cargarse | Corregido el 02/12 (compilación real en Linux) |
+| I-01 | Integración (Archivo) | Archivo no permite guardar `CMakeLists.txt` | **Pendiente (equipo Café)** — ver `docs/10` |
+| I-02 | Integración (Archivo) | La plantilla de "Nuevo" es código Arduino y no compila con ESP-IDF | **Pendiente (equipo Café)** — ver `docs/10` |
+| I-03 | Integración | `ide-esp32` tiene otra copia de `esp_idf_backend.py` | **Pendiente (acordar con el integrador)** |
 
 ## Detalle
 
@@ -96,6 +100,11 @@
 ### D-12 — `evidence/` no es un proyecto compilable
 - **Descripción:** `evidence/main.c` y `evidence/CMakeLists.txt` están en la misma carpeta; ESP-IDF espera `main/main.c` y `main/CMakeLists.txt` (con `idf_component_register`).
 - **Acción propuesta:** subir `examples/hello_idf/` completo (D-09) y dejar en `evidence/` solo capturas y JSON.
+
+## Actualización 03/12/2026
+
+- Prueba de integración con la IDE (`docs/10_prueba_integracion_ide.md`): crear, abrir, editar y guardar archivos, compilar para ESP32-S3 y exportar los `.bin` funcionan por la API de la IDE. Los hallazgos I-01 a I-03 corresponden a otros módulos o al integrador.
+- D-13: hallado al compilar con ESP-IDF real en Linux el 02/12 y corregido el mismo día.
 
 ## Actualización 28/11/2026
 

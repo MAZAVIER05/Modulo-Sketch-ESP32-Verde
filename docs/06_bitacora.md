@@ -93,3 +93,15 @@ La compilacion finalizo correctamente con `success: true` y `returncode: 0`. El 
 
 **Pendiente:** Repetir la compilacion en Windows y probar la carga en una placa real (P-09).
 
+---
+
+## 03/12/2026 - Prueba de integracion con la IDE y documento de requerimientos
+
+**Objetivo:** Comprobar desde la API que usa la interfaz de Sketch que se pueden crear, abrir, editar y guardar archivos, compilar y exportar el `.bin`.
+
+**Resultado:** 18 de 21 pasos correctos con el backend de `ide-esp32` (rama `develop`). Los `.bin` exportados se ejecutaron en el emulador ESP32-S3 con el codigo editado. Las 3 fallas son del modulo Archivo: no permite guardar `CMakeLists.txt` y su plantilla de "Nuevo" es codigo Arduino. Detalle en `docs/10_prueba_integracion_ide.md`.
+
+**Documentacion:** se agrego `docs/09_arquitectura_alcance_requerimientos.md` (rol y arquitectura, alcance, tecnologias, requerimientos funcionales y no funcionales, contratos de API).
+
+**Pendiente:** repetir la prueba con la interfaz grafica en Windows y probar la carga en placa (P-09).
+

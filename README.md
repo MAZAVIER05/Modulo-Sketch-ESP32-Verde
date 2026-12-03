@@ -18,7 +18,7 @@ El backend no depende de Arduino IDE ni de Arduino CLI.
 - Correcciones D-01 a D-07 de `docs/07_depuracion.md` incorporadas al backend y cubiertas por pruebas con `idf.py` simulado.
 - Diagnostico de errores (`src/esp32_debugger.py`) conectado al resultado JSON.
 - Operaciones del menu Sketch agregadas: subir, exportar, listar puertos y mostrar carpeta. **Implementadas, pendientes de validar con ESP-IDF real y con una placa fisica.**
-- Integracion con la interfaz Sketch pendiente de validacion.
+- Integracion con la IDE probada por su API el 03/12/2026: crear, abrir, editar y guardar archivos, compilar para ESP32-S3 y exportar `.bin` (18 de 21 pasos; las fallas son del modulo Archivo). Falta repetirla con la interfaz grafica.
 - Comunicacion con Editor/Compilador y Log pendiente de pruebas conjuntas.
 - Compatibilidad con otras placas y bibliotecas pendiente de validacion.
 
@@ -29,7 +29,8 @@ El backend no depende de Arduino IDE ni de Arduino CLI.
 - `src/arduino_backend.py`: backend inicial con Arduino CLI, conservado solo como referencia (ver D-11).
 - `examples/hello_idf/`: proyecto ESP-IDF de ejemplo con la estructura que espera ESP-IDF.
 - `tests/`: pruebas automatizadas con `idf.py` simulado.
-- `docs/`: documentacion, arquitectura, contrato de integracion y pruebas.
+- `docs/`: documentacion, arquitectura, contrato de integracion y pruebas. Resumen general en `docs/09_arquitectura_alcance_requerimientos.md`; prueba con la IDE en `docs/10_prueba_integracion_ide.md`.
+- `scripts/prueba_integracion_ide.py`: prueba de punta a punta contra la API de la IDE (`ide-esp32`).
 - `evidence/`: evidencias de compilacion, diagnosticos y registros de validacion.
 
 ## Requisitos
