@@ -1,4 +1,4 @@
-﻿# Bitacora de trabajo - Modulo Sketch ESP32
+# Bitacora de trabajo - Modulo Sketch ESP32
 
 ## 22/10/2026 - Prueba de compilacion para ESP32
 
@@ -104,3 +104,22 @@ La compilacion finalizo correctamente con `success: true` y `returncode: 0`. El 
 **Documentacion:** se agrego `docs/09_arquitectura_alcance_requerimientos.md` (rol y arquitectura, alcance, tecnologias, requerimientos funcionales y no funcionales, contratos de API).
 
 **Pendiente:** repetir la prueba con la interfaz grafica en Windows y probar la carga en placa (P-09).
+
+---
+
+## 03/12/2026 - Revision del equipo: exportacion, pruebas y documentacion
+
+**Objetivo:** Atender la revision del equipo antes de cerrar la entrega.
+
+**Cambios:**
+
+- Exportar ya no entrega binarios de una compilacion anterior: se niega si la ultima compilacion fallo o si un archivo fuente es mas nuevo que los `.bin` (D-14). Reproducido y verificado con ESP-IDF real.
+- El campo `error` muestra la linea del compilador y no solo "ninja failed" (D-15).
+- La prueba de tiempo maximo ya no falla en equipos lentos (D-16). Pruebas: 48 correctas.
+- P-14 completada en Linux con un error de compilacion real.
+- README y README_ESP alineados, con una tabla de que esta probado con ESP-IDF real, con simulacion o pendiente de hardware.
+- Se aclaro que las pruebas con la IDE general usan su propia copia del modulo y su modulo Compilador (I-03, I-04).
+- Prueba con la interfaz grafica de la IDE agregada a `docs/10`.
+
+**Pendiente:** compilar y exportar en Windows con esta version, probar subir y puertos con la placa (P-08, P-09) y acordar con el integrador que backend usa la IDE.
+

@@ -9,6 +9,7 @@ import shutil
 import signal
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 try:
@@ -40,7 +41,18 @@ PATRON_TARGET = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 # Puertos como COM3, /dev/ttyUSB0 o /dev/cu.usbserial-0001.
 PATRON_PUERTO = re.compile(r"^[A-Za-z0-9_./\\:][A-Za-z0-9_./\\:-]*$")
 
+PATRON_ERROR_COMPILADOR = re.compile(r":\d+(?::\d+)?:\s+(?:fatal\s+)?error:", re.IGNORECASE)
 PALABRAS_ERROR = re.compile(r"error|fatal|failed|fallo|exception|traceback", re.IGNORECASE)
+
+# Registro del resultado de la ultima compilacion, dentro de build/.
+# Exportar lo consulta para no entregar binarios de una compilacion anterior.
+MARCA_COMPILACION = ".sketch_ultima_compilacion.json"
+
+# Archivos cuyo cambio obliga a recompilar antes de exportar.
+EXTENSIONES_FUENTE = {".c", ".cc", ".cpp", ".h", ".hpp", ".s", ".S"}
+NOMBRES_FUENTE = {"CMakeLists.txt", "idf_component.yml", "Kconfig", "Kconfig.projbuild",
+                  "partitions.csv", "sdkconfig.defaults"}
+CARPETAS_IGNORADAS = {"build", "export", ".git", "managed_components"}
 
 # Script que se ejecuta con el Python de ESP-IDF, que ya incluye pyserial.
 SCRIPT_PUERTOS = (
@@ -288,16 +300,32 @@ def crear_resultado(
 def resumir_error(stdout, stderr):
     """Resume la falla en las ultimas lineas relevantes (D-04).
 
+    ESP-IDF deja el error del compilador en stdout y en stderr solo
+    "ninja failed...", asi que primero se buscan lineas de error del
+    compilador (archivo:linea:columna: error:) en ambas salidas.
     El log completo se conserva en stdout y stderr.
     """
-    texto = (stderr or "").strip() or (stdout or "").strip()
+    lineas_stdout = [l.rstrip() for l in (stdout or "").splitlines() if l.strip()]
+    lineas_stderr = [l.rstrip() for l in (stderr or "").splitlines() if l.strip()]
+    todas = lineas_stdout + lineas_stderr
 
-    if not texto:
+    if not todas:
         return "La operacion fallo sin proporcionar detalles."
 
-    lineas = [linea.rstrip() for linea in texto.splitlines() if linea.strip()]
-    relevantes = [linea for linea in lineas if PALABRAS_ERROR.search(linea)]
-    resumen = "\n".join((relevantes or lineas)[-MAX_LINEAS_ERROR:])
+    compilador = [l for l in todas if PATRON_ERROR_COMPILADOR.search(l)]
+
+    if compilador:
+        resumen_lineas = compilador[-(MAX_LINEAS_ERROR - 1):]
+        ultima_stderr = [l for l in lineas_stderr if PALABRAS_ERROR.search(l)]
+        if ultima_stderr and ultima_stderr[-1] not in resumen_lineas:
+            resumen_lineas.append(ultima_stderr[-1])
+    else:
+        # Las lineas muy largas suelen ser comandos del compilador, no errores.
+        relevantes = [l for l in todas if PALABRAS_ERROR.search(l) and len(l) <= 400]
+        base = relevantes or lineas_stderr or lineas_stdout
+        resumen_lineas = base[-MAX_LINEAS_ERROR:]
+
+    resumen = "\n".join(resumen_lineas)
 
     if len(resumen) > MAX_CARACTERES_ERROR:
         resumen = resumen[-MAX_CARACTERES_ERROR:]
@@ -366,6 +394,52 @@ def objetivo_configurado(proyecto):
 
     coincidencia = re.search(r'^CONFIG_IDF_TARGET="([^"]+)"', contenido, re.MULTILINE)
     return coincidencia.group(1) if coincidencia else None
+
+
+def registrar_compilacion(build, exito, operacion="compilar"):
+    """Guarda en build/ si la ultima compilacion termino bien o mal."""
+    try:
+        build = Path(build)
+        build.mkdir(parents=True, exist_ok=True)
+        (build / MARCA_COMPILACION).write_text(
+            json.dumps({
+                "success": bool(exito),
+                "operation": operacion,
+                "fecha": datetime.now().isoformat(timespec="seconds"),
+            }),
+            encoding="utf-8",
+        )
+    except OSError:
+        pass
+
+
+def leer_registro_compilacion(build):
+    """Devuelve el registro de la ultima compilacion, o None si no existe."""
+    marca = Path(build) / MARCA_COMPILACION
+    try:
+        return json.loads(marca.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def fuentes_modificadas_despues(proyecto, momento):
+    """Lista los archivos fuente modificados despues de `momento` (mtime)."""
+    proyecto = Path(proyecto)
+    modificados = []
+    for archivo in proyecto.rglob("*"):
+        relativo = archivo.relative_to(proyecto)
+        if relativo.parts and relativo.parts[0] in CARPETAS_IGNORADAS:
+            continue
+        if not archivo.is_file():
+            continue
+        if archivo.suffix not in EXTENSIONES_FUENTE and archivo.name not in NOMBRES_FUENTE:
+            continue
+        try:
+            if archivo.stat().st_mtime > momento:
+                modificados.append(relativo.as_posix())
+        except OSError:
+            continue
+    return sorted(modificados)
 
 
 def _offset_numerico(offset):
@@ -490,6 +564,7 @@ def compilar_proyecto(ruta_proyecto, timeout=TIMEOUT_PREDETERMINADO, target=None
 
         if error_entorno:
             eventos.append("compile_failed")
+            registrar_compilacion(build, False)
             return crear_resultado(error=error_entorno, events=eventos, **base)
 
         fallo = _configurar_objetivo(
@@ -498,6 +573,7 @@ def compilar_proyecto(ruta_proyecto, timeout=TIMEOUT_PREDETERMINADO, target=None
 
         if fallo is not None:
             eventos.append("compile_failed")
+            registrar_compilacion(build, False)
             return crear_resultado(
                 returncode=fallo.returncode,
                 stdout=fallo.stdout,
@@ -520,6 +596,7 @@ def compilar_proyecto(ruta_proyecto, timeout=TIMEOUT_PREDETERMINADO, target=None
         if proceso.returncode != 0:
             # Nunca se informan .bin antiguos de una compilacion fallida.
             eventos.append("compile_failed")
+            registrar_compilacion(build, False)
             return crear_resultado(
                 returncode=proceso.returncode,
                 stdout=proceso.stdout,
@@ -535,6 +612,7 @@ def compilar_proyecto(ruta_proyecto, timeout=TIMEOUT_PREDETERMINADO, target=None
         bin_files, flash_files, app_bin, chip, notas_artefactos = leer_artefactos(build)
         notas.extend(notas_artefactos)
         eventos.append("compile_succeeded")
+        registrar_compilacion(build, True)
 
         return crear_resultado(
             success=True,
@@ -553,6 +631,7 @@ def compilar_proyecto(ruta_proyecto, timeout=TIMEOUT_PREDETERMINADO, target=None
 
     except subprocess.TimeoutExpired as exc:
         eventos.append("compile_failed")
+        registrar_compilacion(build, False)
         return crear_resultado(
             stdout=exc.output or "",
             stderr=exc.stderr or "",
@@ -565,6 +644,7 @@ def compilar_proyecto(ruta_proyecto, timeout=TIMEOUT_PREDETERMINADO, target=None
 
     except OSError as exc:
         eventos.append("compile_failed")
+        registrar_compilacion(build, False)
         return crear_resultado(
             command=comandos,
             notes=notas,
@@ -667,6 +747,7 @@ def subir_proyecto(ruta_proyecto, puerto, baud=None, timeout=TIMEOUT_PREDETERMIN
         bin_files, flash_files, app_bin, chip, notas_artefactos = leer_artefactos(build)
         notas.extend(notas_artefactos)
         eventos.append("upload_succeeded")
+        registrar_compilacion(build, True, "subir")
 
         return crear_resultado(
             success=True,
@@ -725,6 +806,19 @@ def exportar_binarios(ruta_proyecto, destino=None):
             error="La carpeta de salida no puede estar dentro de build.", **base
         )
 
+    registro = leer_registro_compilacion(build)
+
+    if registro is not None and not registro.get("success"):
+        return crear_resultado(
+            error=(
+                "La ultima compilacion fallo"
+                + (f" ({registro['fecha']})" if registro.get("fecha") else "")
+                + ". No se exportan binarios de una compilacion anterior: "
+                "corrige el error y compila de nuevo."
+            ),
+            **base,
+        )
+
     bin_files, flash_files, app_bin, chip, notas = leer_artefactos(build)
 
     if not bin_files:
@@ -732,6 +826,30 @@ def exportar_binarios(ruta_proyecto, destino=None):
             error="No hay binarios para exportar. Compila el proyecto primero.",
             notes=notas,
             **base,
+        )
+
+    referencia = Path(app_bin) if app_bin and Path(app_bin).is_file() else None
+    momento = referencia.stat().st_mtime if referencia else max(
+        Path(ruta).stat().st_mtime for ruta in bin_files
+    )
+    modificados = fuentes_modificadas_despues(proyecto, momento)
+
+    if modificados:
+        return crear_resultado(
+            error=(
+                "Hay archivos modificados despues de la ultima compilacion ("
+                + ", ".join(modificados[:5])
+                + ("..." if len(modificados) > 5 else "")
+                + "). Compila de nuevo antes de exportar."
+            ),
+            notes=notas,
+            **base,
+        )
+
+    if registro is None:
+        notas.append(
+            "No hay registro de la ultima compilacion en build/; se exportan los "
+            "binarios existentes porque ningun archivo fuente es mas nuevo que ellos."
         )
 
     try:

@@ -1,0 +1,18 @@
+{
+  "success": false,
+  "returncode": null,
+  "stdout": "",
+  "stderr": "",
+  "command": [],
+  "framework": "ESP-IDF",
+  "project_path": "/tmp/rep",
+  "build_path": "/tmp/rep/build",
+  "artifacts_dir": "/tmp/rep/build",
+  "bin_files": [],
+  "target": null,
+  "operation": "exportar",
+  "notes": [],
+  "events": [],
+  "export_dir": "/tmp/rep_export",
+  "error": "La ultima compilacion fallo (2026-12-03T15:36:14). No se exportan binarios de una compilacion anterior: corrige el error y compila de nuevo."
+}

@@ -1,0 +1,47 @@
+{
+  "success": true,
+  "returncode": 0,
+  "stdout": "Executing action: all (aliases: build)\nRunning ninja in directory /tmp/rep/build\nExecuting \"ninja all\"...\n[1/9] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/main.c.obj\n[2/9] Performing build step for 'bootloader'\n[1/1] cd /tmp/rep/build/bootloader && /root/.espressif/python_env/idf6.1_py3.13_env/bin/python /home/claude/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 /tmp/rep/build/bootloader/bootloader.bin\nBootloader binary size 0x5280 bytes. 0x2d80 bytes (36%) free.\n[3/9] No install step for 'bootloader'\n[4/9] Linking C static library esp-idf/main/libmain.a\n[5/9] Completed 'bootloader'\n[6/9] Generating esp-idf/esp_system/ld/sections.ld\nSkipping linker script generation, section names unchanged\n[7/9] Linking CXX executable hello_idf.elf\n[8/9] Generating binary image from built executable\nesptool v5.7.0\nCreating ESP32-S3 image...\nMerged 3 ELF sections.\nSuccessfully created ESP32-S3 image.\nGenerated /tmp/rep/build/hello_idf.bin\n[9/9] cd /tmp/rep/build && /root/.espressif/python_env/idf6.1_py3.13_env/bin/python /home/claude/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /tmp/rep/build/partition_table/partition-table.bin /tmp/rep/build/hello_idf.bin\nhello_idf.bin binary size 0x297d0 bytes. Smallest app partition is 0x100000 bytes. 0xd6830 bytes (84%) free.\n\nProject build complete. To flash, run:\n idf.py flash\nor\n idf.py -p PORT flash\nor\n python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash --flash-mode dio --flash-size 2MB --flash-freq 80m 0x0 build/bootloader/bootloader.bin 0x8000 build/partition_table/partition-table.bin 0x10000 build/hello_idf.bin\nor from the \"/tmp/rep/build\" directory\n python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash \"@flash_args\"\n",
+  "stderr": "",
+  "command": [
+    [
+      "/root/.espressif/python_env/idf6.1_py3.13_env/bin/python",
+      "/home/claude/esp-idf/tools/idf.py",
+      "build"
+    ]
+  ],
+  "framework": "ESP-IDF",
+  "project_path": "/tmp/rep",
+  "build_path": "/tmp/rep/build",
+  "artifacts_dir": "/tmp/rep/build",
+  "bin_files": [
+    "/tmp/rep/build/bootloader/bootloader.bin",
+    "/tmp/rep/build/partition_table/partition-table.bin",
+    "/tmp/rep/build/hello_idf.bin"
+  ],
+  "target": "esp32s3",
+  "operation": "compilar",
+  "notes": [
+    "El objetivo esp32s3 ya estaba configurado; se omitio set-target."
+  ],
+  "events": [
+    "compile_started",
+    "compile_succeeded"
+  ],
+  "flash_files": [
+    {
+      "offset": "0x0",
+      "path": "/tmp/rep/build/bootloader/bootloader.bin"
+    },
+    {
+      "offset": "0x8000",
+      "path": "/tmp/rep/build/partition_table/partition-table.bin"
+    },
+    {
+      "offset": "0x10000",
+      "path": "/tmp/rep/build/hello_idf.bin"
+    }
+  ],
+  "app_bin": "/tmp/rep/build/hello_idf.bin",
+  "chip": "esp32s3"
+}

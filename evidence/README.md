@@ -1,4 +1,4 @@
-﻿# Evidencias de compilacion ESP-IDF
+# Evidencias de compilacion ESP-IDF
 
 Esta carpeta conserva evidencias relacionadas con la validacion del modulo Sketch mediante ESP-IDF.
 
@@ -61,3 +61,22 @@ Limitaciones: el emulador no sustituye a una placa fisica (P-09 sigue pendiente)
 - `ejecucion_bin_exportado_qemu_2026-12-03.log` y `captura_bin_exportado_qemu_2026-12-03.png`: los `.bin` descargados desde Sketch, ejecutados en el emulador ESP32-S3; muestran el texto editado desde la IDE.
 
 Se hizo por la API, no con la interfaz grafica de Flutter. Detalle en `docs/10_prueba_integracion_ide.md`.
+
+## Exportar tras un fallo y diagnostico real (03/12/2026)
+
+Carpeta `exportar_tras_fallo_2026-12-03/`, ESP-IDF 6.1 en Linux, objetivo `esp32s3`, sobre una copia de `examples/hello_idf`:
+
+1. `1_compilar_ok.json`: compilacion correcta.
+2. `2_compilar_con_error.json`: error de sintaxis intencional; `error` muestra `main.c:11:40: error: expected ';'` y `diagnostics` lo clasifica como `ERROR_COMPILACION` (P-14).
+3. `3_exportar_tras_fallo.json`: exportar se niega porque la ultima compilacion fallo (D-14).
+4. `4_compilar_corregido.json`: compilacion correcta tras quitar el error.
+5. `5_exportar_ok.json`: exporta los 3 binarios.
+
+## Prueba con la interfaz grafica de la IDE (03/12/2026)
+
+- `captura_interfaz_ide_pasos_2026-12-03.png`: los 10 pasos (nuevo, editar, guardar como, abrir, guardar, compilar, exportar y ejecucion en emulador).
+- `captura_interfaz_compilar_2026-12-03.png` y `captura_interfaz_exportar_2026-12-03.png`: compilacion y exportacion en tamano completo.
+- `ejecucion_bin_interfaz_qemu_2026-12-03.log`: los `.bin` exportados desde la interfaz, ejecutados en QEMU ESP32-S3.
+
+Se hizo con la IDE general (`ide-esp32`), no con este repositorio por si solo. Detalle en `docs/10_prueba_integracion_ide.md`.
+

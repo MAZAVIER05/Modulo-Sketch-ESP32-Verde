@@ -1,5 +1,7 @@
 # Prueba de integración con la IDE (Archivo + Editor + Sketch)
 
+> **Alcance.** Estas pruebas se hicieron sobre la IDE general (`Monchito5/ide-esp32`), no sobre este repositorio por sí solo. La IDE tiene su propia copia del módulo Sketch (I-03) y, en `develop`, su interfaz compila y exporta con el módulo Compilador (I-04). Demuestran que el flujo de la IDE funciona; las capacidades de este repositorio están en el `README.md`.
+
 Fecha: 03/12/2026 · Repositorio de la IDE: `Monchito5/ide-esp32`, rama `develop`, commit `0e99b3f`
 
 ## Resultado
@@ -57,8 +59,34 @@ Después, los tres `.bin` de los pasos 13 a 15 se combinaron en una imagen de 2 
 2. Desde la raíz de este repositorio: `python scripts/prueba_integracion_ide.py evidence\prueba_integracion_ide_windows.json`
 3. Opcional: `IDE_API` cambia la URL de la API y `SKETCH_E2E_DIR` la carpeta de trabajo (por defecto `e2e_sketchbook/`, ignorada por git).
 
+
+## Prueba con la interfaz gráfica (03/12/2026, tarde)
+
+Se compiló la interfaz Flutter de `ide-esp32` (rama `develop`, commit `fbc2e3b`) para web con Flutter 3.50.1 y se manejó en Chrome con clics y teclado reales, conectada al backend de la IDE y a ESP-IDF 6.1.
+
+| # | Acción en la interfaz | Resultado |
+| --- | --- | --- |
+| 1 | Archivo > Nuevo | Correcto: `main.c` con plantilla `app_main()` (I-02 ya resuelto en `develop`) |
+| 2 | Editar el código | Correcto: cambio del mensaje y del retardo a 500 ms; el título marca cambios sin guardar |
+| 3 | Archivo > Guardar como... | Correcto: `POST /archivo/guardar-como` → 200; archivo en disco con las ediciones |
+| 4 | Archivo > Cerrar documento y Archivo > Abrir... | Correcto: `POST /archivo/abrir` → 200; vuelve con las ediciones |
+| 5 | Editar otra vez y Archivo > Guardar | Correcto: `POST /archivo/guardar` → 200; mismo archivo, sin pedir ruta |
+| 6 | Sketch > Verificar / Compilar | Correcto: "Compilado (166.0 KB)" para `esp32s3` |
+| 7 | Sketch > Exportar binario | Correcto: `bootloader.bin` 0x0, `partition-table.bin` 0x8000, `prueba_ui.bin` 0x10000 |
+| 8 | Ejecutar los `.bin` exportados en QEMU ESP32-S3 | Correcto: imprime el texto editado en la interfaz |
+
+Observaciones:
+
+- Los pasos 6 y 7 llaman a `/api/v1/compilador/compile`: el menú Sketch usa el módulo Compilador de la IDE (I-04).
+- En la versión web, Guardar y Abrir piden la ruta en un cuadro de texto; en Windows de escritorio usan el selector nativo.
+- El backend de la IDE avisa "No se pudo registrar historial compilador en SQLite: El pool no ha sido inicializado" al compilar; no impide la compilación.
+- No se probó Subir: requiere la placa.
+
+Evidencia: `evidence/captura_interfaz_ide_pasos_2026-12-03.png`, `evidence/captura_interfaz_compilar_2026-12-03.png`, `evidence/captura_interfaz_exportar_2026-12-03.png` y `evidence/ejecucion_bin_interfaz_qemu_2026-12-03.log`.
+
 ## Pendiente
 
-- Repetir la prueba con clics reales en la interfaz Flutter (Windows).
-- Corregir I-01 e I-02 con el equipo Archivo y volver a correr la prueba.
+- Repetir la prueba con la interfaz de escritorio en Windows.
+- Acordar con el integrador qué backend usa el menú Sketch (I-03, I-04).
+- Corregir I-01 con el equipo Archivo (I-02 ya está resuelto en `develop`).
 - Probar "Subir" con una placa ESP32-S3 física (P-09).

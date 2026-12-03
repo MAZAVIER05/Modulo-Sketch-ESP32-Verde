@@ -29,9 +29,13 @@
 | D-11 | Repositorio | `arduino_backend.py` sigue en `src/` | **Pendiente (decisión del equipo)** |
 | D-12 | Evidencia | `evidence/` no contiene un proyecto compilable | Corregido (`examples/hello_idf/`) |
 | D-13 | Backend | En Linux/macOS `export.sh` se pasaba como `$0` y ESP-IDF se negaba a cargarse | Corregido el 02/12 (compilación real en Linux) |
+| D-14 | Backend | `exportar` entregaba los `.bin` de una compilación anterior después de un fallo | Corregido el 03/12 (registro de la última compilación y comparación de fechas; probado con ESP-IDF real y 4 pruebas) |
+| D-15 | Backend | Tras un error de compilación, `error` mostraba solo "ninja failed" y no la línea del compilador | Corregido el 03/12 |
+| D-16 | Pruebas | `test_timeout_termina_proceso_y_hijos` fallaba en equipos lentos (el archivo del proceso hijo aún no existía) | Corregido el 03/12 (8 s de margen y detección de procesos zombi) |
 | I-01 | Integración (Archivo) | Archivo no permite guardar `CMakeLists.txt` | **Pendiente (equipo Café)** — ver `docs/10` |
-| I-02 | Integración (Archivo) | La plantilla de "Nuevo" es código Arduino y no compila con ESP-IDF | **Pendiente (equipo Café)** — ver `docs/10` |
+| I-02 | Integración (Archivo) | La plantilla de "Nuevo" es código Arduino y no compila con ESP-IDF | Resuelto en `ide-esp32` rama `develop` (03/12): la plantilla usa `app_main()` |
 | I-03 | Integración | `ide-esp32` tiene otra copia de `esp_idf_backend.py` | **Pendiente (acordar con el integrador)** |
+| I-04 | Integración | En `ide-esp32` `develop`, el menú Sketch compila y exporta con el módulo Compilador, no con el backend de Sketch | **Pendiente (confirmar con el integrador)** |
 
 ## Detalle
 
@@ -100,6 +104,11 @@
 ### D-12 — `evidence/` no es un proyecto compilable
 - **Descripción:** `evidence/main.c` y `evidence/CMakeLists.txt` están en la misma carpeta; ESP-IDF espera `main/main.c` y `main/CMakeLists.txt` (con `idf_component_register`).
 - **Acción propuesta:** subir `examples/hello_idf/` completo (D-09) y dejar en `evidence/` solo capturas y JSON.
+
+## Actualización 03/12/2026 (revisión del equipo)
+
+- D-14: reproducido con ESP-IDF real (compilación correcta, luego una con error, luego exportar: entregaba los `.bin` viejos). Ahora `compilar` guarda `build/.sketch_ultima_compilacion.json` y `exportar` se niega si la última compilación falló o si un archivo fuente es más nuevo que los `.bin`. Evidencia: `evidence/exportar_tras_fallo_2026-12-03/`.
+- D-15 y D-16 corregidos; pruebas: 48 correctas.
 
 ## Actualización 03/12/2026
 

@@ -47,7 +47,7 @@ Implementadas el 28/11/2026. **Pendientes de validar con ESP-IDF real y con hard
 |---|---|---|
 | `compilar` (predeterminada) | `project`, `--target`, `--timeout` | `set-target` solo si cambia el objetivo, y `idf.py build`. |
 | `subir` | `project`, `--puerto`, `--baud`, `--target`, `--timeout` | `idf.py -p PUERTO [-b BAUD] flash`; compila primero si hace falta. |
-| `exportar` | `project`, `--salida` (por defecto `project/export`) | Copia los `.bin` de la última compilación y escribe `flash_files.json` con la dirección de cada uno. No ejecuta ESP-IDF. |
+| `exportar` | `project`, `--salida` (por defecto `project/export`) | Copia los `.bin` de la última compilación y escribe `flash_files.json` con la dirección de cada uno. No ejecuta ESP-IDF. Se niega si la última compilación falló (registro `build/.sketch_ultima_compilacion.json`) o si un archivo fuente es más nuevo que los `.bin`. |
 | `puertos` | `--timeout` | Lista los puertos serie con el Python de ESP-IDF (pyserial). |
 | `carpeta` | `project` | Abre la carpeta del proyecto en el explorador del sistema. |
 
@@ -68,7 +68,7 @@ El backend devuelve un objeto JSON con los siguientes campos:
 - `artifacts_dir`: carpeta donde se encuentran los artefactos.
 - `bin_files`: rutas de los archivos `.bin` detectados después de una compilación exitosa.
 - `target`: objetivo solicitado, si se proporcionó.
-- `error`: **resumen** del error cuando la operación no termina correctamente (últimas 15 líneas relevantes, máximo 2000 caracteres). El log completo está en `stdout` y `stderr`.
+- `error`: **resumen** del error cuando la operación no termina correctamente: primero las líneas de error del compilador (`archivo:línea:columna: error:`), que ESP-IDF deja en `stdout`, y la última línea de `stderr`; máximo 15 líneas y 2000 caracteres. El log completo está en `stdout` y `stderr`.
 
 Campos agregados el 28/11/2026, sin cambiar los anteriores:
 

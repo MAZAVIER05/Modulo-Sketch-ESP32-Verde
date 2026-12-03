@@ -18,6 +18,19 @@ def completado(returncode=0, stdout="", stderr=""):
                                        stdout=stdout, stderr=stderr)
 
 
+def _proceso_vivo(pid):
+    """True si el proceso existe y no es un zombi (ya terminado, sin recoger)."""
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    try:
+        estado = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+        return estado != "Z"
+    except (OSError, IndexError):
+        return True
+
+
 class BaseProyecto(unittest.TestCase):
 
     def setUp(self):
@@ -248,6 +261,16 @@ class TestUtilidades(unittest.TestCase):
         log = "Compilando...\nmain.c:1:1: error: algo fallo\nNinja termino\n"
         self.assertEqual(backend.resumir_error(log, ""), "main.c:1:1: error: algo fallo")
 
+    def test_resumir_error_muestra_error_del_compilador_en_stdout(self):
+        """ESP-IDF pone el error en stdout y en stderr solo 'ninja failed'."""
+        stdout = "[1/3] compilando\n/p/main/main.c:11:40: error: expected ';' before 'X'\n   11 |  X;\n"
+        stderr = "ninja failed with exit code 1, output of the command is in log"
+
+        resumen = backend.resumir_error(stdout, stderr)
+
+        self.assertIn("main.c:11:40: error: expected ';'", resumen)
+        self.assertTrue(resumen.endswith("ninja failed with exit code 1, output of the command is in log"))
+
     def test_construir_comando_usa_python(self):
         """D-05: idf.py se ejecuta con el interprete de ESP-IDF."""
         comando = backend.construir_comando("python.exe", Path("tools/idf.py"), "build")
@@ -261,18 +284,24 @@ class TestUtilidades(unittest.TestCase):
             codigo = (
                 "import subprocess, sys, time\n"
                 "hijo = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
-                f"open({str(archivo_pid)!r}, 'w').write(str(hijo.pid))\n"
+                f"with open({str(archivo_pid)!r}, 'w') as f:\n"
+                "    f.write(str(hijo.pid))\n"
                 "time.sleep(60)\n"
             )
 
+            # 8 s de margen: en equipos lentos arrancar dos interpretes de
+            # Python puede tardar mas de 2 s y el archivo aun no existiria.
             with self.assertRaises(subprocess.TimeoutExpired):
-                backend.ejecutar([sys.executable, "-c", codigo], None, None, timeout=2)
+                backend.ejecutar([sys.executable, "-c", codigo], None, None, timeout=8)
 
+            self.assertTrue(
+                archivo_pid.is_file(),
+                "El proceso padre no alcanzo a crear al hijo antes del tiempo maximo",
+            )
             pid_hijo = int(archivo_pid.read_text())
+
             for _ in range(50):
-                try:
-                    os.kill(pid_hijo, 0)
-                except ProcessLookupError:
+                if not _proceso_vivo(pid_hijo):
                     break
                 time.sleep(0.1)
             else:
@@ -343,6 +372,49 @@ class TestExportar(BaseProyecto):
         resultado = backend.exportar_binarios(self.proyecto, self.raiz / "salida")
         self.assertFalse(resultado["success"])
         self.assertIn("Compila el proyecto primero", resultado["error"])
+
+    def test_no_exporta_tras_compilacion_fallida(self):
+        """Una compilacion correcta seguida de una fallida no deja exportar los .bin viejos."""
+        self.crear_binarios()
+        self.simular([completado(0, "build ok"), completado(1, stderr="main.c:3:1: error: x")])
+        self.assertTrue(backend.compilar_proyecto(self.proyecto)["success"])
+        self.assertFalse(backend.compilar_proyecto(self.proyecto)["success"])
+
+        resultado = backend.exportar_binarios(self.proyecto, self.raiz / "salida")
+
+        self.assertFalse(resultado["success"])
+        self.assertIn("La ultima compilacion fallo", resultado["error"])
+        self.assertFalse((self.raiz / "salida").exists())
+
+    def test_exporta_tras_volver_a_compilar_bien(self):
+        self.crear_binarios()
+        self.simular([completado(1, stderr="error"), completado(0, "build ok")])
+        backend.compilar_proyecto(self.proyecto)
+        backend.compilar_proyecto(self.proyecto)
+
+        resultado = backend.exportar_binarios(self.proyecto, self.raiz / "salida")
+
+        self.assertTrue(resultado["success"])
+        self.assertFalse(any("No hay registro" in n for n in resultado["notes"]))
+
+    def test_no_exporta_si_el_codigo_cambio_despues(self):
+        self.crear_binarios()
+        main_c = self.proyecto / "main" / "main.c"
+        main_c.parent.mkdir()
+        main_c.write_text("void app_main(void) {}", encoding="utf-8")
+        futuro = time.time() + 60
+        os.utime(main_c, (futuro, futuro))
+
+        resultado = backend.exportar_binarios(self.proyecto, self.raiz / "salida")
+
+        self.assertFalse(resultado["success"])
+        self.assertIn("main/main.c", resultado["error"])
+
+    def test_sin_registro_exporta_con_aviso(self):
+        self.crear_binarios()
+        resultado = backend.exportar_binarios(self.proyecto, self.raiz / "salida")
+        self.assertTrue(resultado["success"])
+        self.assertTrue(any("No hay registro" in n for n in resultado["notes"]))
 
     def test_salida_dentro_de_build(self):
         self.crear_binarios()

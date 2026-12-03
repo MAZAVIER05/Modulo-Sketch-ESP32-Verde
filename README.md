@@ -10,17 +10,26 @@ El backend no depende de Arduino IDE ni de Arduino CLI.
 
 ## Estado actual
 
-- Entorno ESP-IDF 6.1 verificado.
-- Preparacion automatica del entorno desde PowerShell.
-- Seleccion del entorno Python correspondiente a ESP-IDF.
-- Proyecto de ejemplo `hello_idf` compilado correctamente (12/11/2026).
-- Identificacion de los tres archivos BIN principales comprobada.
-- Correcciones D-01 a D-07 de `docs/07_depuracion.md` incorporadas al backend y cubiertas por pruebas con `idf.py` simulado.
-- Diagnostico de errores (`src/esp32_debugger.py`) conectado al resultado JSON.
-- Operaciones del menu Sketch agregadas: subir, exportar, listar puertos y mostrar carpeta. **Implementadas, pendientes de validar con ESP-IDF real y con una placa fisica.**
-- Integracion con la IDE probada por su API el 03/12/2026: crear, abrir, editar y guardar archivos, compilar para ESP32-S3 y exportar `.bin` (18 de 21 pasos; las fallas son del modulo Archivo). Falta repetirla con la interfaz grafica.
-- Comunicacion con Editor/Compilador y Log pendiente de pruebas conjuntas.
-- Compatibilidad con otras placas y bibliotecas pendiente de validacion.
+Este repositorio es el **backend independiente** del modulo Sketch: se usa por linea de comandos y devuelve JSON. La IDE general (`ide-esp32`) tiene su propia copia del modulo en `modules/sketch` y, en su rama `develop`, compila y exporta desde el modulo Compilador (ver "Relacion con la IDE general").
+
+Nivel de verificacion de cada funcion al 03/12/2026:
+
+| Funcion | ESP-IDF real | Solo simulacion | Pendiente de hardware |
+| --- | --- | --- | --- |
+| Preparar entorno y elegir el Python de ESP-IDF | Windows (12/11) y Linux (02/12) | — | — |
+| Compilar (`esp32`) | Windows, `hello_idf` (12/11) | — | — |
+| Compilar (`esp32s3`) | Linux (02/12 y 03/12) | — | Repetir en Windows |
+| `set-target` solo si cambia el chip | Linux (02/12) | Tambien con pruebas | — |
+| Identificar `.bin` y direcciones (`flasher_args.json`) | Linux (02/12) | Tambien con pruebas | — |
+| Exportar binarios | Linux (03/12), incluido el bloqueo tras un fallo | Tambien con pruebas | Repetir en Windows |
+| Diagnostico de errores (`diagnostics`) | Linux (03/12), error de sintaxis real | Resto de categorias | Errores de carga y de ejecucion en placa |
+| Tiempo maximo y cierre de procesos hijos | Linux (procesos reales en pruebas) | — | Probar en Windows |
+| Subir (`--accion subir`) | — | Si | Placa ESP32-S3 (P-09) |
+| Listar puertos (`--accion puertos`) | — | Si | Placa ESP32-S3 (P-08) |
+| Mostrar carpeta (`--accion carpeta`) | — | Si | Probar en Windows |
+| Ejecucion del firmware | Emulador QEMU ESP32-S3 (02/12 y 03/12) | — | Placa fisica |
+
+"Linux" se refiere a un entorno de prueba en la nube con ESP-IDF 6.1; "Windows", al equipo del autor. Las pruebas automatizadas (`tests/`, 48) usan `idf.py` simulado.
 
 ## Estructura relevante
 
@@ -32,6 +41,13 @@ El backend no depende de Arduino IDE ni de Arduino CLI.
 - `docs/`: documentacion, arquitectura, contrato de integracion y pruebas. Resumen general en `docs/09_arquitectura_alcance_requerimientos.md`; prueba con la IDE en `docs/10_prueba_integracion_ide.md`.
 - `scripts/prueba_integracion_ide.py`: prueba de punta a punta contra la API de la IDE (`ide-esp32`).
 - `evidence/`: evidencias de compilacion, diagnosticos y registros de validacion.
+
+## Relacion con la IDE general
+
+- Este repositorio **no** contiene la interfaz grafica ni la API REST; esas viven en `ide-esp32`.
+- `ide-esp32/modules/sketch` tiene otra copia de `esp_idf_backend.py`, distinta de esta (hallazgo I-03). Las correcciones de aqui no llegan solas a la IDE.
+- En la rama `develop` de `ide-esp32` (03/12/2026), el menu Sketch de la interfaz compila y exporta a traves del modulo Compilador (`/api/v1/compilador/compile`), no con este backend (hallazgo I-04).
+- Las pruebas con la IDE (`docs/10_prueba_integracion_ide.md`) demuestran el flujo de la IDE, no las capacidades de este repositorio por si solo.
 
 ## Requisitos
 
@@ -53,6 +69,8 @@ Abre PowerShell en la carpeta raiz del repositorio.
 | Exportar binario compilado | `python .\src\esp_idf_backend.py "C:\ruta\al\proyecto" --accion exportar --salida "C:\salida"` |
 | Mostrar carpeta del sketch | `python .\src\esp_idf_backend.py "C:\ruta\al\proyecto" --accion carpeta` |
 | Listar puertos | `python .\src\esp_idf_backend.py --accion puertos` |
+
+Exportar se niega si la ultima compilacion fallo o si algun archivo fuente es mas nuevo que los `.bin`, para no entregar binarios de una compilacion anterior.
 
 Opciones comunes:
 
@@ -92,7 +110,7 @@ El detalle esta en `docs/04_contrato_integracion.md`.
 python -m unittest discover -s tests -v
 ```
 
-Usan un `idf.py` simulado: no necesitan ESP-IDF ni una placa y **no sustituyen** las pruebas reales de la matriz (P-04, P-08, P-09).
+Son 48 pruebas con `idf.py` simulado: no necesitan ESP-IDF ni una placa y **no sustituyen** las pruebas reales de la matriz (P-04, P-08, P-09).
 
 ## Evidencias disponibles
 
@@ -107,7 +125,7 @@ La matriz de pruebas y la bitacora de desarrollo se encuentran en `docs/`.
 ## Limitaciones actuales
 
 - El backend no convierte automaticamente archivos `.ino` en proyectos ESP-IDF.
-- La integracion con el editor y la interfaz Sketch aun debe definirse y probarse.
+- La IDE general usa su propia copia del modulo y, en `develop`, compila desde el modulo Compilador; falta acordar que version del backend usa (I-03, I-04).
 - Las operaciones `subir` y `puertos` no se han probado con una placa real.
 - La compatibilidad con diferentes placas y bibliotecas debe validarse individualmente.
 - La integracion con los modulos Compilador y Log requiere pruebas conjuntas.

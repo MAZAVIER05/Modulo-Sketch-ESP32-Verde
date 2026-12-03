@@ -13,7 +13,7 @@ El módulo Sketch se diseñó desde la perspectiva de un **backend de integraci�
 | Capa | Componentes | Responsable | Estado |
 | --- | --- | --- | --- |
 | 1. Interfaz del IDE | Editor/Compilador pide la operación; Log muestra el resultado | Equipos Morado y Azul | Conexión real pendiente (P-11) |
-| 2. Contrato | Línea de comandos con resultado JSON (`docs/04_contrato_integracion.md`); API REST `/api/v1/sketch` en `ide-esp32` | Equipo Verde e integrador | CLI probada; API probada por HTTP el 03/12 (`docs/10`) |
+| 2. Contrato | Línea de comandos con resultado JSON (`docs/04_contrato_integracion.md`), en este repositorio; API REST `/api/v1/sketch` en la copia del módulo dentro de `ide-esp32` | Equipo Verde e integrador | CLI probada; la API de `ide-esp32` se probó por HTTP el 03/12 (`docs/10`) |
 | 3. Backend Sketch | `esp_idf_backend.py` valida, ejecuta y arma el JSON; `esp32_debugger.py` clasifica errores | Equipo Verde | Probado |
 | 4. ESP-IDF 6.1 | `idf.py`, CMake, Ninja, compilador Xtensa, `esptool` → `.bin` para ESP32-S3 | Espressif | Probado |
 
@@ -28,7 +28,7 @@ La interfaz pide una operación por el contrato, el backend la valida y la ejecu
 - Fallar con información: un error resumido, el log completo y un diagnóstico con sugerencia.
 - Nunca declarar éxito si el proceso falló, ni informar `.bin` antiguos de una compilación fallida.
 
-**Nivel de calidad buscado.** Ningún requisito se marca como cumplido sin evidencia verificable guardada en `evidence/`. Cada validación y cada corrección tiene una prueba automatizada (43 en total), los errores encontrados se registran con número (`docs/07_depuracion.md`) y la documentación vive en el repositorio junto al código.
+**Nivel de calidad buscado.** Ningún requisito se marca como cumplido sin evidencia verificable guardada en `evidence/`. Cada validación y cada corrección tiene una prueba automatizada (48 en total), los errores encontrados se registran con número (`docs/07_depuracion.md`) y la documentación vive en el repositorio junto al código.
 
 ## 2. Contexto del negocio y alcance del sistema
 
@@ -46,12 +46,12 @@ La interfaz pide una operación por el contrato, el backend la valida y la ejecu
 
 | Opción del menú | Qué hace | Estado |
 | --- | --- | --- |
-| Verificar / Compilar | Configura el chip si cambió y compila con `idf.py build` | Probado (Windows, esp32; Linux, esp32s3; API de la IDE) |
+| Verificar / Compilar | Configura el chip si cambió y compila con `idf.py build` | ESP-IDF real: Windows (`esp32`) y Linux (`esp32s3`) |
 | Subir | Graba el programa en la placa por el puerto indicado | Implementado, sin probar en placa |
-| Exportar binario | Copia los `.bin` y sus direcciones a una carpeta de salida | Probado en Linux y por la API de la IDE |
+| Exportar binario | Copia los `.bin` y sus direcciones a una carpeta de salida; se niega tras un fallo | ESP-IDF real en Linux |
 | Mostrar carpeta del sketch | Abre la carpeta del proyecto en el explorador | Implementado, probado en simulación |
 | Listar puertos | Muestra los puertos serie disponibles | Implementado, sin probar en placa |
-| Diagnóstico | Clasifica el error y sugiere una solución | Implementado, probado en simulación |
+| Diagnóstico | Clasifica el error y sugiere una solución | Error de sintaxis real en Linux; otras categorías en simulación |
 
 **Fuera del alcance.**
 
@@ -74,7 +74,7 @@ El módulo está escrito en Python, compila con ESP-IDF 6.1 y se desarrolló en 
 | Compilador | Xtensa GCC (`xtensa-esp32s3-elf-gcc`) | esp-15.2.0 | Generar el código para ESP32-S3 |
 | Grabación e imágenes | esptool | 5.7.0 | Crear la imagen, combinar binarios y grabar la placa |
 | Lenguaje del programa de ejemplo | C | `examples/hello_idf` | Proyecto de prueba |
-| Pruebas automatizadas | unittest (biblioteca estándar de Python) | 43 pruebas | Validar el backend sin ESP-IDF ni placa |
+| Pruebas automatizadas | unittest (biblioteca estándar de Python) | 48 pruebas | Validar el backend sin ESP-IDF ni placa |
 | Emulación | QEMU de Espressif | 9.2.2, máquina `esp32s3` | Ejecutar el firmware sin placa |
 | API en el IDE principal | FastAPI | 0.139.2, repositorio `ide-esp32` | Exponer el módulo como `/api/v1/sketch` |
 | Comunicación entre módulos | JSON sobre HTTP o línea de comandos | `docs/04_contrato_integracion.md` | Resultado de cada operación |
@@ -115,6 +115,7 @@ Todas las operaciones aceptan `--json-out archivo.json` para guardar el resultad
 | Subir exige un puerto válido (`COM3`, `/dev/ttyUSB0`) | Error si falta o tiene caracteres no permitidos |
 | La velocidad de carga debe ser mayor que cero | Error, sin ejecutar ESP-IDF |
 | Exportar exige una compilación previa | Error “No hay binarios para exportar. Compila el proyecto primero.” |
+| No se exportan binarios de una compilación anterior | Error si la última compilación falló o si un archivo fuente es más nuevo que los `.bin` |
 | La carpeta de exportación no puede estar dentro de `build` | Error |
 | Una compilación fallida nunca informa `.bin` | `bin_files` vacío aunque existan binarios antiguos |
 | El éxito depende solo del código de salida del proceso | `success: true` únicamente con código 0 |
@@ -144,13 +145,14 @@ El módulo prioriza la confiabilidad: no dice “éxito” sin un código de sal
 | Compatibilidad | Chips ESP32 | Objetivo configurable | Probados `esp32` (Windows) y `esp32s3` (Linux y emulador). Otros chips sin validar |
 | Compatibilidad con otros módulos | El contrato no se rompe | Los campos originales del JSON no cambian; los nuevos se agregan | La forma anterior del comando sigue funcionando (prueba automatizada) |
 | Seguridad básica | Una entrada no puede convertirse en otra opción de `idf.py` | Validación de objetivo y puerto | Prueba automatizada |
-| Mantenibilidad | Cada cambio queda probado y documentado | 43 pruebas automatizadas; registro de depuración; bitácora | `python -m unittest discover -s tests -v`: 43 correctas |
+| Confiabilidad | No exportar binarios de una compilación anterior | Registro de la última compilación y comparación de fechas | Probado con ESP-IDF real en Linux (03/12) y 4 pruebas automatizadas |
+| Mantenibilidad | Cada cambio queda probado y documentado | 48 pruebas automatizadas; registro de depuración; bitácora | `python -m unittest discover -s tests -v`: 48 correctas |
 
 **Lo que estos datos no demuestran:** la carga en una placa física, el comportamiento con bibliotecas y la integración desde la interfaz gráfica. La ejecución en el emulador ESP32-S3 confirma que el programa arranca y corre, pero no sustituye la prueba en placa (P-09).
 
 ## 6. Especificación de contratos de API
 
-Sketch se comunica de dos formas: por línea de comandos, con este repositorio, y por la API REST del módulo Sketch dentro de `ide-esp32`. Las dos devuelven JSON y el contrato completo está en `docs/04_contrato_integracion.md`.
+Este repositorio ofrece **solo la línea de comandos**. La API REST pertenece a la copia del módulo Sketch dentro de `ide-esp32`, que tiene su propio backend (I-03); se documenta aquí porque es el contrato que usa la IDE. En `develop`, la interfaz compila y exporta con el módulo Compilador (I-04). El contrato de este repositorio está en `docs/04_contrato_integracion.md`.
 
 **Línea de comandos (backend del repositorio).**
 
@@ -162,7 +164,7 @@ python src/esp_idf_backend.py RUTA [--accion compilar|subir|exportar|puertos|car
 
 Código de salida del proceso: 0 si `success` es `true`, 1 en cualquier otro caso. El JSON se imprime en UTF-8.
 
-**API REST en la IDE (`ide-esp32`, rama `develop`, prefijo `/api/v1/sketch`).** Probada por HTTP el 03/12/2026 (`docs/10_prueba_integracion_ide.md`).
+**API REST de la copia del módulo en `ide-esp32` (rama `develop`, prefijo `/api/v1/sketch`).** No forma parte de este repositorio. Probada por HTTP el 03/12/2026 (`docs/10_prueba_integracion_ide.md`).
 
 | Método | Ruta | Entrada | Respuesta |
 | --- | --- | --- | --- |
@@ -208,5 +210,6 @@ Subir, puertos y carpeta todavía no tienen ruta en la API. [Pendiente: acordar 
 - [ ] Cómo recibe Log el resultado y los eventos (equipo Azul). Aviso: `error` ahora es un resumen y el log completo va en `stdout` y `stderr`.
 - [ ] Si la lista de puertos la da Sketch o Herramientas (equipo Gris).
 - [ ] Cómo se integra la carga del firmware con Herramientas, que ya tiene `/platformio/flashear`.
-- [ ] Que Archivo permita guardar `CMakeLists.txt` y use una plantilla con `app_main()` (ver `docs/10`).
+- [ ] Que Archivo permita guardar `CMakeLists.txt` (I-01). La plantilla con `app_main()` ya está en `develop` (I-02).
+- [ ] Si el menú Sketch de la IDE debe compilar con el módulo Compilador o con el backend de Sketch (I-04).
 - [ ] Validar el contrato con los responsables de cada módulo (prueba conjunta P-11).

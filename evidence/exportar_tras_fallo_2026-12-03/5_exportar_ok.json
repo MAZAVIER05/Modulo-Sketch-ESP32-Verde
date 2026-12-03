@@ -1,0 +1,42 @@
+{
+  "success": true,
+  "returncode": null,
+  "stdout": "",
+  "stderr": "",
+  "command": [],
+  "framework": "ESP-IDF",
+  "project_path": "/tmp/rep",
+  "build_path": "/tmp/rep/build",
+  "artifacts_dir": "/tmp/rep/build",
+  "bin_files": [
+    "/tmp/rep/build/bootloader/bootloader.bin",
+    "/tmp/rep/build/partition_table/partition-table.bin",
+    "/tmp/rep/build/hello_idf.bin"
+  ],
+  "target": null,
+  "operation": "exportar",
+  "notes": [],
+  "events": [],
+  "flash_files": [
+    {
+      "offset": "0x0",
+      "path": "/tmp/rep/build/bootloader/bootloader.bin"
+    },
+    {
+      "offset": "0x8000",
+      "path": "/tmp/rep/build/partition_table/partition-table.bin"
+    },
+    {
+      "offset": "0x10000",
+      "path": "/tmp/rep/build/hello_idf.bin"
+    }
+  ],
+  "app_bin": "/tmp/rep/build/hello_idf.bin",
+  "chip": "esp32s3",
+  "exported_files": [
+    "/tmp/rep_export/bootloader.bin",
+    "/tmp/rep_export/partition-table.bin",
+    "/tmp/rep_export/hello_idf.bin"
+  ],
+  "export_dir": "/tmp/rep_export"
+}
