@@ -10,3 +10,4 @@ dist/
 .vscode/
 .idea/
 e2e_sketchbook/
+sdkconfig
