@@ -129,4 +129,4 @@
 python -m unittest discover -s tests -v
 ```
 
-Son 43 pruebas (backend y diagnóstico) que usan un `idf.py` simulado. **No sustituyen** P-04 (compilación real).
+Son 48 pruebas (backend y diagnóstico) que usan un `idf.py` simulado. **No sustituyen** P-04 (compilación real).
