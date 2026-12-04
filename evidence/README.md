@@ -4,6 +4,8 @@ Esta carpeta conserva evidencias relacionadas con la validacion del modulo Sketc
 
 ## 1. Evidencias disponibles
 
+- `compilacion_windows_esp32s3_2026-12-04.json`: compilacion real de `hello_idf` para `esp32s3` en Windows con ESP-IDF v6.1.1 (terminal IDF PowerShell). Es la segunda ejecucion: la primera hizo `set-target esp32s3` y la compilacion completa; esta registra el objetivo ya configurado.
+- `exportacion_windows_2026-12-04.json`: exportacion en Windows de los tres `.bin` con su direccion de carga.
 - `compilacion_hello_idf_2026-11-12.json`: resultado JSON de una compilacion real y exitosa del proyecto `hello_idf` mediante ESP-IDF 6.1.
 - `diagnostico_entorno_python_2026-11-12.json`: resultado del diagnostico inicial que permitio identificar un problema en la seleccion del Python de ESP-IDF.
 - `compilacion_esp32_2026-10-22.png`: captura historica de una compilacion de ejemplo realizada mediante Arduino CLI. No corresponde a la prueba actual de ESP-IDF.

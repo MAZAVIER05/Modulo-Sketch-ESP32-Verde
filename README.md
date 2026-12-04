@@ -12,16 +12,16 @@ El backend no depende de Arduino IDE ni de Arduino CLI.
 
 Este repositorio es el **backend independiente** del modulo Sketch: se usa por linea de comandos y devuelve JSON. La IDE general (`ide-esp32`) tiene su propia copia del modulo en `modules/sketch` y, en su rama `develop`, compila y exporta desde el modulo Compilador (ver "Relacion con la IDE general").
 
-Nivel de verificacion de cada funcion al 03/12/2026:
+Nivel de verificacion de cada funcion al 04/12/2026:
 
 | Funcion | ESP-IDF real | Solo simulacion | Pendiente de hardware |
 | --- | --- | --- | --- |
 | Preparar entorno y elegir el Python de ESP-IDF | Windows (12/11) y Linux (02/12) | — | — |
 | Compilar (`esp32`) | Windows, `hello_idf` (12/11) | — | — |
-| Compilar (`esp32s3`) | Linux (02/12 y 03/12) | — | Repetir en Windows |
-| `set-target` solo si cambia el chip | Linux (02/12) | Tambien con pruebas | — |
+| Compilar (`esp32s3`) | Linux (02/12 y 03/12) y Windows con ESP-IDF v6.1.1 (04/12) | — | — |
+| `set-target` solo si cambia el chip | Linux (02/12) y Windows (04/12) | Tambien con pruebas | — |
 | Identificar `.bin` y direcciones (`flasher_args.json`) | Linux (02/12) | Tambien con pruebas | — |
-| Exportar binarios | Linux (03/12), incluido el bloqueo tras un fallo | Tambien con pruebas | Repetir en Windows |
+| Exportar binarios | Windows (04/12) y Linux (03/12); el bloqueo tras un fallo solo en Linux | Tambien con pruebas | Repetir el bloqueo en Windows con esta version |
 | Diagnostico de errores (`diagnostics`) | Linux (03/12), error de sintaxis real | Resto de categorias | Errores de carga y de ejecucion en placa |
 | Tiempo maximo y cierre de procesos hijos | Linux (procesos reales en pruebas) | — | Probar en Windows |
 | Subir (`--accion subir`) | — | Si | Placa ESP32-S3 (P-09) |

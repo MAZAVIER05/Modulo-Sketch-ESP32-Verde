@@ -32,6 +32,7 @@
 | D-14 | Backend | `exportar` entregaba los `.bin` de una compilación anterior después de un fallo | Corregido el 03/12 (registro de la última compilación y comparación de fechas; probado con ESP-IDF real y 4 pruebas) |
 | D-15 | Backend | Tras un error de compilación, `error` mostraba solo "ninja failed" y no la línea del compilador | Corregido el 03/12 |
 | D-16 | Pruebas | `test_timeout_termina_proceso_y_hijos` fallaba en equipos lentos (el archivo del proceso hijo aún no existía) | Corregido el 03/12 (8 s de margen y detección de procesos zombi) |
+| D-17 | Entorno | En Windows, desde una terminal sin Git en el PATH (VS Code abierto antes de instalar), `export.bat` falla y el backend solo muestra `El sistema no encuentra la etiqueta por lotes especificada: __error_missing_requirements` | Mitigado el 04/12: ejecutar desde la terminal "IDF PowerShell" del instalador o reiniciar VS Code tras instalar Git. Pendiente: que el backend explique la causa |
 | I-01 | Integración (Archivo) | Archivo no permite guardar `CMakeLists.txt` | **Pendiente (equipo Café)** — ver `docs/10` |
 | I-02 | Integración (Archivo) | La plantilla de "Nuevo" es código Arduino y no compila con ESP-IDF | Resuelto en `ide-esp32` rama `develop` (03/12): la plantilla usa `app_main()` |
 | I-03 | Integración | `ide-esp32` tiene otra copia de `esp_idf_backend.py` | **Pendiente (acordar con el integrador)** |
@@ -104,6 +105,11 @@
 ### D-12 — `evidence/` no es un proyecto compilable
 - **Descripción:** `evidence/main.c` y `evidence/CMakeLists.txt` están en la misma carpeta; ESP-IDF espera `main/main.c` y `main/CMakeLists.txt` (con `idf_component_register`).
 - **Acción propuesta:** subir `examples/hello_idf/` completo (D-09) y dejar en `evidence/` solo capturas y JSON.
+
+## Actualización 04/12/2026
+
+- Compilación y exportación reales en Windows con ESP-IDF v6.1.1 para `esp32s3` (P-12 y P-13).
+- D-17 registrado: mensaje poco claro cuando `export.bat` no encuentra Git o Python.
 
 ## Actualización 03/12/2026 (revisión del equipo)
 

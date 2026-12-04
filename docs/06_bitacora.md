@@ -123,3 +123,21 @@ La compilacion finalizo correctamente con `success: true` y `returncode: 0`. El 
 
 **Pendiente:** compilar y exportar en Windows con esta version, probar subir y puertos con la placa (P-08, P-09) y acordar con el integrador que backend usa la IDE.
 
+---
+
+## 04/12/2026 - Compilacion y exportacion en Windows con ESP-IDF v6.1.1
+
+**Objetivo:** Repetir en el equipo del autor la compilacion para `esp32s3` y la exportacion del `.bin`.
+
+**Entorno:** Windows, ESP-IDF v6.1.1 instalado con el instalador de Espressif (EIM) en `C:\esp\v6.1.1\esp-idf`, compilador `xtensa-esp32s3-elf-gcc` 15.2.0, Git 2.56.1. Se uso la version del modulo en `main`.
+
+**Resultado:**
+
+- Compilacion completa de `hello_idf` (1082 pasos) con `set-target esp32s3`: `success: true`. `hello_idf.bin` ocupa 0x29770 bytes, 84 % libre en la particion.
+- Exportacion de `bootloader.bin`, `partition-table.bin` y `hello_idf.bin` con sus direcciones (0x0, 0x8000, 0x10000).
+- Evidencia: `compilacion_windows_esp32s3_2026-12-04.json` y `exportacion_windows_2026-12-04.json`. P-12 y P-13 pasan a completadas.
+
+**Problema encontrado:** desde una terminal comun (VS Code) el backend fallo con `El sistema no encuentra la etiqueta por lotes especificada: __error_missing_requirements`. El `export.bat` de ESP-IDF no encontraba `git` en el PATH de esa terminal. Se resolvio ejecutando desde la terminal "IDF PowerShell" que crea el instalador. Ver D-17.
+
+**Pendiente:** P-08 y P-09 con la placa; repetir en Windows el bloqueo de exportacion tras un fallo (D-14) con la version de esta rama.
+

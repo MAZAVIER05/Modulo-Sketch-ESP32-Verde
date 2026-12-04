@@ -1,0 +1,42 @@
+{
+  "success": true,
+  "returncode": null,
+  "stdout": "",
+  "stderr": "",
+  "command": [],
+  "framework": "ESP-IDF",
+  "project_path": "C:\\Users\\xavie\\Downloads\\Modulo-Sketch-ESP32-main\\Modulo-Sketch-ESP32-main\\examples\\hello_idf",
+  "build_path": "C:\\Users\\xavie\\Downloads\\Modulo-Sketch-ESP32-main\\Modulo-Sketch-ESP32-main\\examples\\hello_idf\\build",
+  "artifacts_dir": "C:\\Users\\xavie\\Downloads\\Modulo-Sketch-ESP32-main\\Modulo-Sketch-ESP32-main\\examples\\hello_idf\\build",
+  "bin_files": [
+    "C:\\Users\\xavie\\Downloads\\Modulo-Sketch-ESP32-main\\Modulo-Sketch-ESP32-main\\examples\\hello_idf\\build\\bootloader\\bootloader.bin",
+    "C:\\Users\\xavie\\Downloads\\Modulo-Sketch-ESP32-main\\Modulo-Sketch-ESP32-main\\examples\\hello_idf\\build\\partition_table\\partition-table.bin",
+    "C:\\Users\\xavie\\Downloads\\Modulo-Sketch-ESP32-main\\Modulo-Sketch-ESP32-main\\examples\\hello_idf\\build\\hello_idf.bin"
+  ],
+  "target": null,
+  "operation": "exportar",
+  "notes": [],
+  "events": [],
+  "flash_files": [
+    {
+      "offset": "0x0",
+      "path": "C:\\Users\\xavie\\Downloads\\Modulo-Sketch-ESP32-main\\Modulo-Sketch-ESP32-main\\examples\\hello_idf\\build\\bootloader\\bootloader.bin"
+    },
+    {
+      "offset": "0x8000",
+      "path": "C:\\Users\\xavie\\Downloads\\Modulo-Sketch-ESP32-main\\Modulo-Sketch-ESP32-main\\examples\\hello_idf\\build\\partition_table\\partition-table.bin"
+    },
+    {
+      "offset": "0x10000",
+      "path": "C:\\Users\\xavie\\Downloads\\Modulo-Sketch-ESP32-main\\Modulo-Sketch-ESP32-main\\examples\\hello_idf\\build\\hello_idf.bin"
+    }
+  ],
+  "app_bin": "C:\\Users\\xavie\\Downloads\\Modulo-Sketch-ESP32-main\\Modulo-Sketch-ESP32-main\\examples\\hello_idf\\build\\hello_idf.bin",
+  "chip": "esp32s3",
+  "exported_files": [
+    "C:\\Users\\xavie\\Downloads\\bin_sketch\\bootloader.bin",
+    "C:\\Users\\xavie\\Downloads\\bin_sketch\\partition-table.bin",
+    "C:\\Users\\xavie\\Downloads\\bin_sketch\\hello_idf.bin"
+  ],
+  "export_dir": "C:\\Users\\xavie\\Downloads\\bin_sketch"
+}
